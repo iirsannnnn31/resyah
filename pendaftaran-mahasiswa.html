@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SI Pendaftaran Mahasiswa</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0f8;--panel:#fff;--ink:#17193b;--mute:#62668a;--line:#d9dcec;--brand:#2b2f9e;--gold:#ffb21c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1028;--panel:#1a1c3d;--ink:#eef0ff;--mute:#a4a8cc;--line:#33366a;--brand:#4f55d6;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 Figtree,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.1}
+[hidden]{display:none!important}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);margin:4px 0 12px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+label{font-weight:600;font-size:14px}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 18px;font-weight:600;background:var(--brand);color:#fff}
+button:hover{filter:brightness(1.12)}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.ok{background:#12805c}.no{background:#c0392b}.sm{padding:6px 10px;font-size:13px}
+
+#auth{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
+.hero{background:var(--brand);color:#fff;padding:8vw 6vw;display:flex;flex-direction:column;justify-content:center;gap:24px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;width:420px;height:420px;border:70px solid var(--gold);border-radius:50%;right:-180px;bottom:-180px}
+.hero h1{font-size:clamp(34px,5vw,68px);font-weight:800}
+.hero p{max-width:40ch;opacity:.9}
+.form-side{display:grid;place-items:center;padding:28px}
+.box{width:100%;max-width:380px}
+.tabs{display:flex;background:var(--line);padding:4px;border-radius:12px;margin:18px 0}
+.tabs button{flex:1;background:transparent;color:var(--ink)}
+.tabs button.on{background:var(--panel)}
+.box>form button{width:100%}
+.link{background:none;color:var(--ink);text-decoration:underline;padding:12px 0}
+.hint{font-size:13px;color:var(--mute);margin-top:8px}
+
+header{background:var(--brand);color:#fff;padding:14px 4vw;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:6px solid var(--gold)}
+header .ghost{color:#fff;border-color:#ffffff66}
+main{max-width:1100px;margin:28px auto;padding:0 16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+.split{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:start}
+.two{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.card{position:sticky;top:20px;border-radius:20px;overflow:hidden;background:var(--brand);color:#fff;box-shadow:0 18px 40px #17193b40}
+.card .top{background:var(--gold);color:#17193b;padding:14px 20px;font-weight:600}
+.card .body{padding:22px;display:grid;gap:12px;overflow-wrap:anywhere}
+.ava{width:74px;height:90px;border-radius:10px;background:#ffffff22;display:grid;place-items:center;font:800 30px 'Bricolage Grotesque',sans-serif}
+.card small{opacity:.75;display:block}
+.badge{display:inline-block;padding:3px 12px;border-radius:99px;font-size:13px;font-weight:600;background:#ffb21c;color:#17193b}
+.Diterima{background:#9ff0c8}.Ditolak{background:#ffc2bb}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stats div{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:12px;padding:14px}
+.stats b{font:800 34px 'Bricolage Grotesque',sans-serif;display:block}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 4vw;background:var(--panel);border-bottom:1px solid var(--line)}
+nav button{background:transparent;color:var(--ink);white-space:nowrap}
+nav button.on{background:var(--brand);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.item{border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:12px;padding:16px;overflow-wrap:anywhere}
+.bar{height:12px;background:var(--gold);border-radius:8px;margin:4px 0 14px}
+.page>.panel{margin-bottom:18px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17193b;color:#fff;padding:12px 20px;border-radius:10px;border-left:6px solid var(--gold);z-index:9}
+@media(max-width:780px){#auth,.split{grid-template-columns:1fr}.two{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.card{position:static}.hero{padding:40px 24px}}
+</style>
+</head>
+<body>
+
+<section id="auth">
+  <div class="hero">
+    <h1>SI Pendaftaran Mahasiswa</h1>
+    <p>Daftar kuliah dari mana saja. Isi formulir, lalu pantau status penerimaanmu di satu tempat.</p>
+  </div>
+  <div class="form-side"><div class="box">
+    <h2 id="authTitle">Masuk ke akun</h2>
+    <div class="tabs" id="tabs">
+      <button class="on" data-role="user">User</button>
+      <button data-role="admin">Admin</button>
+    </div>
+    <form id="loginForm">
+      <label>Username<input name="u" required autocomplete="username"></label>
+      <label>Password<input name="p" type="password" required minlength="6"></label>
+      <button id="submitBtn">Masuk</button>
+    </form>
+    <button class="link" id="switch">Belum punya akun? Daftar</button>
+    <p class="hint">Akun demo: admin / admin123 (Admin), mahasiswa / user123 (User)</p>
+  </div></div>
+</section>
+
+<section id="app" hidden>
+  <header><h3>SI Pendaftaran Mahasiswa</h3><div><span id="who"></span> &nbsp;<button class="ghost sm" id="logout">Keluar</button></div></header>
+  <nav id="nav"></nav>
+  <main>
+    <div class="page" id="p-beranda">
+      <div class="panel"><h2>Selamat datang</h2><p>Ikuti tiga langkah pendaftaran berikut.</p>
+        <div class="grid"><div class="item"><h3>1. Isi formulir</h3>Lengkapi data diri dan pilih program studi.</div><div class="item"><h3>2. Tunggu verifikasi</h3>Admin memeriksa datamu.</div><div class="item"><h3>3. Lihat hasil</h3>Cek halaman Status pendaftaran.</div></div></div>
+      <div class="panel"><h2>Pengumuman</h2><div class="grid" id="newsUser"></div></div>
+    </div>
+    <div class="page" id="p-status"><div class="panel" id="statusBox"></div></div>
+    <div class="page" id="p-prodi"><div class="panel"><h2>Program studi</h2>
+      <form id="prodiForm" data-admin><br><label>Nama program studi baru<input name="n" required></label><button>Tambah program studi</button></form>
+      <div class="grid" id="prodiList"></div></div></div>
+    <div class="page" id="p-pengumuman"><div class="panel"><h2>Pengumuman</h2><br>
+      <form id="newsForm"><label>Judul<input name="j" required></label><label>Isi<textarea name="i" rows="3" required></textarea></label><button>Terbitkan</button></form>
+      <div class="grid" id="newsAdmin"></div></div></div>
+    <div class="page" id="p-akun"><form class="panel" id="passForm"><h2>Ganti password</h2><br>
+      <label>Password lama<input name="lama" type="password" required></label><label>Password baru<input name="baru" type="password" minlength="6" required></label><button>Simpan password</button></form></div>
+    <div id="p-formulir" class="page split">
+      <form class="panel" id="regForm">
+        <h2>Formulir pendaftaran</h2><br>
+        <label>Nama lengkap<input name="nama" required></label>
+        <div class="two">
+          <label>NISN<input name="nisn" required pattern="\d{10}" title="10 digit angka" inputmode="numeric"></label>
+          <label>Tanggal lahir<input name="lahir" type="date" required></label>
+          <label>Jenis kelamin<select name="jk"><option>Laki-laki</option><option>Perempuan</option></select></label>
+          <label>No. HP<input name="hp" type="tel" required></label>
+          <label>Asal sekolah<input name="sekolah" required></label>
+          <label>Nilai rata-rata<input name="nilai" type="number" min="0" max="100" step="0.01" required></label>
+        </div>
+        <label>Program studi<select name="prodi" required></select></label>
+        <label>Alamat<textarea name="alamat" rows="3" required></textarea></label>
+        <button id="saveBtn">Kirim pendaftaran</button>
+      </form>
+      <aside class="card">
+        <div class="top">Kartu pendaftaran</div>
+        <div class="body" id="card"></div>
+      </aside>
+    </div>
+
+    <div class="page" id="p-dashboard">
+      <div class="stats" id="stats"></div>
+      <div class="panel"><h2>Peminat per program studi</h2><br><div id="chart"></div></div>
+    </div>
+    <div class="page" id="p-pendaftar">
+      <div class="panel">
+        <h2>Data pendaftar</h2><br>
+        <input id="search" placeholder="Cari nama, NISN, atau program studi">
+        <div class="scroll"><table><thead><tr><th>Nama</th><th>Program studi</th><th>Sekolah</th><th>Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="rows"></tbody></table></div>
+      </div>
+    </div>
+  </main>
+</section>
+<div id="toast" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let db={users:[{u:'admin',p:'admin123',role:'admin'},{u:'mahasiswa',p:'user123',role:'user'}],
+ data:[{u:'contoh',nama:'Andi Contoh',nisn:'0012345678',sekolah:'SMA Contoh',nilai:88,prodi:'Sistem Informasi',status:'Menunggu'}]};
+try{db=JSON.parse(localStorage.getItem('sipmb'))||db}catch(e){}
+const save=()=>{try{localStorage.setItem('sipmb',JSON.stringify(db))}catch(e){}};
+db.prodi??=['Teknik Informatika','Sistem Informasi','Manajemen','Akuntansi','Hukum','Pendidikan Bahasa Inggris'];
+db.news??=[{j:'Pendaftaran dibuka',i:'Silakan lengkapi formulir pendaftaran.'}];
+let role='user',registering=false,me=null,timer;
+
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,2500)}
+function mode(){
+  $('#authTitle').textContent=registering?'Buat akun baru':'Masuk ke akun';
+  $('#submitBtn').textContent=registering?'Daftar':'Masuk';
+  $('#switch').textContent=registering?'Sudah punya akun? Masuk':'Belum punya akun? Daftar';
+  $('#switch').hidden=role==='admin';$('#tabs').hidden=registering;
+}
+$('#tabs').onclick=e=>{const r=e.target.dataset.role;if(!r)return;role=r;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b===e.target));mode()};
+$('#switch').onclick=()=>{registering=!registering;mode()};
+
+$('#loginForm').onsubmit=e=>{
+  e.preventDefault();
+  const u=e.target.u.value.trim().toLowerCase(),p=e.target.p.value;
+  if(registering){
+    if(!u||db.users.some(x=>x.u===u))return toast('Username sudah dipakai, pilih yang lain');
+    db.users.push({u,p,role:'user'});save();registering=false;mode();e.target.reset();return toast('Akun dibuat. Silakan masuk');
+  }
+  me=db.users.find(x=>x.u===u&&x.p===p&&x.role===role);
+  if(!me)return toast('Username, password, atau jenis akun salah');
+  e.target.reset();show();
+};
+$('#logout').onclick=()=>{me=null;$('#app').hidden=true;$('#auth').hidden=false};
+
+const menus={
+  user:[['beranda','Beranda'],['formulir','Formulir'],['status','Status pendaftaran'],['prodi','Program studi'],['akun','Akun']],
+  admin:[['dashboard','Dashboard'],['pendaftar','Data pendaftar'],['prodi','Program studi'],['pengumuman','Pengumuman'],['akun','Akun']]};
+function show(){
+  $('#auth').hidden=true;$('#app').hidden=false;
+  $('#who').textContent=me.u+' ('+me.role+')';
+  $('#nav').innerHTML=menus[me.role].map(([id,t])=>`<button data-page="${id}">${t}</button>`).join('');
+  go(menus[me.role][0][0]);
+}
+function go(id){
+  document.querySelectorAll('.page').forEach(x=>x.hidden=x.id!=='p-'+id);
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===id));
+  document.querySelectorAll('form').forEach(f=>{if(f.id!=='loginForm')f.reset()});
+  const admin=me.role==='admin',d=db.data.find(x=>x.u===me.u);
+  const news=db.news.map((n,i)=>`<div class="item"><h3>${esc(n.j)}</h3><p>${esc(n.i)}</p>${admin?`<button class="sm no" data-i="${i}">Hapus</button>`:''}</div>`).join('')||'<p>Belum ada pengumuman.</p>';
+  $('#newsUser').innerHTML=$('#newsAdmin').innerHTML=news;
+  $('#prodiForm').hidden=!admin;
+  $('#prodiList').innerHTML=db.prodi.map((n,i)=>`<div class="item"><h3>${esc(n)}</h3>${db.data.filter(x=>x.prodi===n).length} pendaftar ${admin?`<br><button class="sm no" data-i="${i}">Hapus</button>`:''}</div>`).join('');
+  if(id==='dashboard'){
+    table();
+    const max=Math.max(1,db.data.length);
+    $('#chart').innerHTML=db.prodi.map(n=>{const c=db.data.filter(x=>x.prodi===n).length;return `${esc(n)}: <b>${c}</b><div class="bar" style="width:${c/max*100}%;min-width:4px"></div>`}).join('');
+  }
+  if(id==='pendaftar'){$('#search').value='';table()}
+  if(id==='status')$('#statusBox').innerHTML=d?`<h2>${esc(d.nama)}</h2><p>NISN ${esc(d.nisn)}<br>Program studi ${esc(d.prodi)}</p><br><span class="badge ${d.status}">${d.status}</span><p>${{Menunggu:'Datamu sedang diperiksa admin.',Diterima:'Selamat, kamu diterima.',Ditolak:'Pendaftaran belum diterima. Kamu bisa memperbaiki data di halaman Formulir.'}[d.status]}</p>`:'<h2>Belum ada pendaftaran</h2><p>Isi halaman Formulir untuk mulai mendaftar.</p>';
+  if(id==='formulir'){
+    const f=$('#regForm');
+    f.prodi.innerHTML=db.prodi.map(n=>`<option>${esc(n)}</option>`).join('');
+    if(d)[...f.elements].forEach(el=>{if(el.name)el.value=d[el.name]??''});
+    $('#saveBtn').textContent=d?'Simpan perubahan':'Kirim pendaftaran';
+    card();
+  }
+}
+$('#nav').onclick=e=>{if(e.target.dataset.page)go(e.target.dataset.page)};
+$('#prodiForm').onsubmit=e=>{e.preventDefault();const n=e.target.n.value.trim();
+  if(!n||db.prodi.includes(n))return toast('Nama kosong atau sudah ada');
+  db.prodi.push(n);save();go('prodi');toast('Program studi ditambahkan')};
+$('#prodiList').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;
+  if(db.prodi.length<2)return toast('Minimal harus ada satu program studi');
+  db.prodi.splice(i,1);save();go('prodi')};
+$('#newsForm').onsubmit=e=>{e.preventDefault();db.news.unshift({j:e.target.j.value,i:e.target.i.value});save();go('pengumuman');toast('Pengumuman diterbitkan')};
+$('#newsAdmin').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;db.news.splice(i,1);save();go('pengumuman')};
+$('#passForm').onsubmit=e=>{e.preventDefault();
+  if(e.target.lama.value!==me.p)return toast('Password lama salah');
+  me.p=e.target.baru.value;save();e.target.reset();toast('Password diganti')};
+function card(){
+  const f=$('#regForm'),d=db.data.find(x=>x.u===me.u),s=d?d.status:'Belum dikirim';
+  const n=f.nama.value||'Nama kamu';
+  $('#card').innerHTML=`<div class="ava">${esc(n[0].toUpperCase())}</div><h2>${esc(n)}</h2>
+  <div><small>NISN</small>${esc(f.nisn.value||'-')}</div><div><small>Program studi</small>${esc(f.prodi.value)}</div>
+  <div><small>Asal sekolah</small>${esc(f.sekolah.value||'-')}</div><div><span class="badge ${s}">${s}</span></div>`;
+}
+$('#regForm').oninput=card;
+$('#regForm').onsubmit=e=>{
+  e.preventDefault();
+  const d={...Object.fromEntries(new FormData(e.target)),u:me.u,status:'Menunggu'};
+  db.data=db.data.filter(x=>x.u!==me.u).concat(d);save();go('status');toast('Pendaftaran terkirim');
+};
+
+function table(){
+  const c=s=>db.data.filter(x=>x.status===s).length;
+  $('#stats').innerHTML=[['Total pendaftar',db.data.length],['Menunggu',c('Menunggu')],['Diterima',c('Diterima')],['Ditolak',c('Ditolak')]]
+    .map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('');
+  const q=$('#search').value.toLowerCase();
+  $('#rows').innerHTML=db.data.map((d,i)=>({d,i}))
+    .filter(({d})=>(d.nama+d.nisn+d.prodi).toLowerCase().includes(q))
+    .map(({d,i})=>`<tr><td><b>${esc(d.nama)}</b><br><small>${esc(d.nisn)}<br>${esc(d.hp)}</small></td><td>${esc(d.prodi)}</td><td>${esc(d.sekolah)}</td><td>${esc(d.nilai)}</td>
+    <td><span class="badge ${d.status}">${d.status}</span></td><td data-i="${i}"><button class="sm ok" data-a="Diterima">Terima</button> <button class="sm no" data-a="Ditolak">Tolak</button> <button class="sm ghost" data-a="hapus">Hapus</button></td></tr>`).join('')
+    ||'<tr><td colspan="6">Tidak ada pendaftar yang cocok.</td></tr>';
+}
+$('#search').oninput=table;
+$('#rows').onclick=e=>{
+  const a=e.target.dataset.a;if(!a)return;
+  const i=+e.target.parentElement.dataset.i;
+  if(a==='hapus'){
+    if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Yakin hapus?';return}
+    db.data.splice(i,1);
+  }else db.data[i].status=a;
+  save();table();toast(a==='hapus'?'Data dihapus':'Status diubah: '+a);
+};
+</script>
+</body>
+</html>
